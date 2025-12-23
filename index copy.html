@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Users List</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 20px;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 30px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      width: 260px;
+      padding: 20px;
+      transition: 0.3s;
+      text-align: center;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    }
+    .avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      margin-bottom: 15px;
+      object-fit: cover;
+      border: 3px solid #007bff;
+    }
+    .name {
+      font-size: 1.2em;
+      font-weight: bold;
+      color: #333;
+    }
+    .email {
+      color: #666;
+      font-size: 0.9em;
+      margin-bottom: 10px;
+    }
+    .customer {
+      color: #007bff;
+      font-weight: 500;
+    }
+    .load-btn {
+      display: block;
+      margin: 20px auto;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .load-btn:hover {
+      background: #0056b3;
+    }
+    .loading {
+      text-align: center;
+      font-size: 18px;
+      color: #555;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <h2>All Users</h2>
+  <button class="load-btn" id="loadUsers">Load Users</button>
+  <div id="usersContainer" class="container"></div>
+  <div id="loading" class="loading"></div>
+
+  <script>
+    const API_BASE_URL = "http://localhost:5555";
+
+    document.getElementById("loadUsers").addEventListener("click", async () => {
+      const container = document.getElementById("usersContainer");
+      const loading = document.getElementById("loading");
+
+      container.innerHTML = "";
+      loading.textContent = "Loading users...";
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/users`);
+        if (!res.ok) throw new Error("Failed to fetch users");
+
+        const users = await res.json();
+        loading.textContent = "";
+
+        if (users.length === 0) {
+          container.innerHTML = "<p>No users found.</p>";
+          return;
+        }
+
+        users.forEach((user) => {
+          const card = document.createElement("div");
+          card.className = "card";
+          const avatarUrl = `https://api.dicebear.com/9.x/initials/svg?seed=${user.name}`;
+          card.innerHTML = `
+            <img src="${avatarUrl}" alt="${user.name}" class="avatar" />
+            <div class="name">${user.name}</div>
+            <div class="email">${user.email}</div>
+            <div class="customer">Customer ID: ${user.customer_id ?? "-"}</div>
+          `;
+          container.appendChild(card);
+        });
+      } catch (error) {
+        loading.textContent = `❌ Error: ${error.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
